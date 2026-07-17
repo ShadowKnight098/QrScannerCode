@@ -185,11 +185,11 @@ export default function MasterDashboardPage() {
           
           {/* Quick stats totals */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-5 border border-[#2A2825] bg-[#151413]/50 rounded-sm">
+            <div className="p-3.5 sm:p-5 border border-[#2A2825] bg-[#151413]/50 rounded-sm">
               <p className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Total card views</p>
               <p className="text-2xl font-serif-editorial italic text-white mt-2 leading-none">{stats?.totalScans || 0}</p>
             </div>
-            <div className="p-5 border border-[#2A2825] bg-[#151413]/50 rounded-sm">
+            <div className="p-3.5 sm:p-5 border border-[#2A2825] bg-[#151413]/50 rounded-sm">
               <p className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Views logged today</p>
               <p className="text-2xl font-serif-editorial italic text-white mt-2 leading-none">{stats?.todayScans || 0}</p>
             </div>
@@ -197,21 +197,23 @@ export default function MasterDashboardPage() {
 
           {/* Sparkline timeline chart */}
           {stats?.timeline && (
-            <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4">
+            <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4 overflow-hidden">
               <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Scans tracking timeline</p>
-              <ResponsiveContainer width="100%" height={200}>
-                <AreaChart data={stats.timeline} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="dashboardGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#C2B49A" stopOpacity={0.12} />
-                      <stop offset="100%" stopColor="#C2B49A" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="date" tick={{ fill: "#555", fontSize: 9 }} axisLine={false} tickLine={false} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Area type="monotone" dataKey="scans" stroke="#C2B49A" strokeWidth={1.5} fill="url(#dashboardGrad)" dot={false} />
-                </AreaChart>
-              </ResponsiveContainer>
+              <div className="relative w-full h-[200px]">
+                <ResponsiveContainer width="99%" height="100%">
+                  <AreaChart data={stats.timeline} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="dashboardGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#C2B49A" stopOpacity={0.12} />
+                        <stop offset="100%" stopColor="#C2B49A" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <XAxis dataKey="date" tick={{ fill: "#555", fontSize: 9 }} axisLine={false} tickLine={false} />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Area type="monotone" dataKey="scans" stroke="#C2B49A" strokeWidth={1.5} fill="url(#dashboardGrad)" dot={false} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           )}
 
@@ -243,7 +245,7 @@ export default function MasterDashboardPage() {
         <div className="lg:col-span-5 space-y-6 order-1 lg:order-2">
           
           {/* Master QR Card */}
-          <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm flex flex-col items-center gap-6 text-center">
+          <div className="p-4 sm:p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm flex flex-col items-center gap-4 sm:gap-6 text-center overflow-hidden">
             <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold w-full">Master QR Asset</p>
             
             <div ref={qrRef} className="relative p-5 bg-[#E6DFD3] rounded-sm shadow-md overflow-hidden">
