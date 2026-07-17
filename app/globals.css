@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), monospace;
+
+  --color-accent: #E6DFD3;      /* Warm Champagne Cream */
+  --color-accent-gold: #C2B49A; /* Elegant Soft Gold */
+  --color-surface: #0E0D0C;     /* Warm Obsidian */
+  --color-surface-1: #151413;   /* Layer 1 */
+  --color-surface-2: #1C1B19;   /* Layer 2 */
+  --color-surface-3: #242220;   /* Layer 3 */
+  --color-border: #2A2825;       /* Warm subtle separator */
+  --color-border-light: #3D3934; /* Interactive border */
+  --color-muted: #807B73;       /* Elegant muted grey */
+  --color-subtle: #AAA59C;      /* Readable body gray */
+}
+
+/* Tailwind v4 preflight handles resets — no manual * reset needed */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #0E0D0C;
+  color: #F7F6F5;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #0E0D0C;
+}
+::-webkit-scrollbar-thumb {
+  background: #242220;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3D3934;
+}
+
+/* Selection */
+::selection {
+  background: rgba(194, 180, 154, 0.2);
+  color: #E6DFD3;
+}
+
+/* Elegant serif style classes */
+.font-serif-editorial {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Grids and background textures */
+.bg-editorial-grid {
+  background-image: 
+    linear-gradient(rgba(230, 223, 211, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(230, 223, 211, 0.015) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.bg-ambient-warmth {
+  background: radial-gradient(circle at 50% -20%, rgba(194, 180, 154, 0.06), transparent 70%);
+}
+
+.bg-ambient-warmth-bottom {
+  background: radial-gradient(circle at 50% 120%, rgba(194, 180, 154, 0.04), transparent 70%);
+}
+
+/* Subtle border animation for premium highlight cards */
+.editorial-border-glow {
+  position: relative;
+}
+.editorial-border-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(194, 180, 154, 0.15);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.editorial-border-glow:hover::after {
+  opacity: 1;
+}
+
+/* Typography styles */
+h1, h2, h3, .heading-serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+/* Minimal input fields */
+.editorial-input {
+  background-color: #151413;
+  border: 1px solid #2A2825;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #F7F6F5;
+  outline: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.editorial-input:focus {
+  border-color: #C2B49A;
+  background-color: #1C1B19;
+  box-shadow: 0 0 0 1px rgba(194, 180, 154, 0.1);
+}
+
+/* Custom premium button */
+.btn-editorial-primary {
+  background-color: #E6DFD3;
+  color: #0E0D0C;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-editorial-primary:hover {
+  background-color: #F7F6F5;
+  transform: translateY(-0.5px);
+}
+.btn-editorial-primary:active {
+  transform: translateY(0);
+}
+
+.btn-editorial-secondary {
+  background-color: transparent;
+  color: #AAA59C;
+  border: 1px solid #2A2825;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-editorial-secondary:hover {
+  color: #F7F6F5;
+  border-color: #3D3934;
+  background-color: #151413;
+}
+
+@keyframes sweep {
+  0% { top: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+.animate-laser-sweep {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #C2B49A 30%, #E6DFD3 50%, #C2B49A 70%, transparent);
+  box-shadow: 0 0 12px 1px rgba(194, 180, 154, 0.4);
+  animation: sweep 1.8s ease-in-out infinite;
+}
