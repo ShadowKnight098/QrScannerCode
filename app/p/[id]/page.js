@@ -2,7 +2,21 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import Script from "next/script";
-import { getLinkIcon } from "@/lib/icons";
+
+// Icon mapper helper
+function renderLinkIcon(iconName) {
+  switch (iconName?.toLowerCase()) {
+    case "instagram": return "📸";
+    case "twitter": return "🐦";
+    case "linkedin": return "💼";
+    case "github": return "💻";
+    case "whatsapp": return "💬";
+    case "upi": return "💳";
+    case "phone": return "📞";
+    case "email": return "📧";
+    default: return "🌐";
+  }
+}
 
 // Fetch profile data and links from original qr_codes and qr_links tables
 async function getProfileData(id) {
@@ -180,7 +194,7 @@ export default async function PublicProfilePage({ params }) {
                   className={`flex items-center justify-between p-3.5 border rounded-sm transition-all duration-300 uppercase tracking-widest font-semibold text-[10px] hover:scale-[1.01] hover:-translate-y-0.5 shadow-md ${cardClass}`}
                 >
                   <div className="flex items-center gap-3 truncate">
-                    <span className="text-base text-[#C2B49A] shrink-0">{getLinkIcon(link.icon, "w-4 h-4")}</span>
+                    <span className="text-sm shrink-0">{renderLinkIcon(link.icon)}</span>
                     <span className="truncate">{link.label}</span>
                   </div>
                   <span className="text-[8px] opacity-40 shrink-0">→</span>

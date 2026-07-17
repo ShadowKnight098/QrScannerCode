@@ -267,10 +267,10 @@ export default function MasterDashboardPage() {
       <div className="grid lg:grid-cols-12 gap-8">
         
         {/* Left Side: Builder and Customizers (Col 7) */}
-        <div className="lg:col-span-7 space-y-8">
+        <div className="lg:col-span-7 space-y-6 md:space-y-8">
           
           {/* Profile details */}
-          <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-6">
+          <div className="p-4 sm:p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4 md:space-y-6">
             <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold border-b border-[#2A2825] pb-2">Profile Card Schema</p>
             
             <form onSubmit={handleUpdateProfile} className="space-y-4">
@@ -344,7 +344,7 @@ export default function MasterDashboardPage() {
           </div>
 
           {/* Links Customizer Manager */}
-          <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-6">
+          <div className="p-4 sm:p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4 md:space-y-6">
             <div className="flex justify-between items-center border-b border-[#2A2825] pb-2">
               <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Custom links deck ({links.length})</p>
               <span className="text-[8px] uppercase tracking-widest text-[#555] font-mono">Recommended: 2 to 10 links</span>
@@ -444,10 +444,10 @@ export default function MasterDashboardPage() {
         </div>
 
         {/* Right Side: QR Code and Telemetry analytics (Col 5) */}
-        <div className="lg:col-span-5 space-y-8">
+        <div className="lg:col-span-5 space-y-6 md:space-y-8">
           
-          {/* Live Mobile Card Preview */}
-          <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4">
+          {/* Live Mobile Card Preview - Hidden on mobile viewports */}
+          <div className="hidden sm:block p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4">
             <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold w-full border-b border-[#2A2825] pb-2">Live Card Preview</p>
             
             {/* Phone View Container */}
@@ -497,7 +497,7 @@ export default function MasterDashboardPage() {
                       }`}
                     >
                       <div className="flex items-center gap-2 truncate">
-                        <span className="text-xs text-[#C2B49A] shrink-0">{getLinkIcon(link.icon, "w-3 h-3")}</span>
+                        <span className="text-xs shrink-0">{LINK_ICONS.find(i => i.id === link.icon)?.icon || "🌐"}</span>
                         <span className="truncate">{link.label}</span>
                       </div>
                       <span className="text-[6px] opacity-40 shrink-0">→</span>
