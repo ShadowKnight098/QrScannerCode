@@ -69,7 +69,7 @@ export default function DashboardLayout({ children }) {
                     : "text-[#807B73] hover:text-[#F7F6F5] pl-0"
                 }`}
               >
-                Settings
+                Bio data
               </Link>
               <a
                 href={publicProfileUrl}
@@ -145,7 +145,7 @@ export default function DashboardLayout({ children }) {
                   pathname === "/dashboard/profile" ? "text-[#E6DFD3]" : "text-[#807B73]"
                 }`}
               >
-                Settings
+                Bio data
               </Link>
               <a
                 href={publicProfileUrl}
