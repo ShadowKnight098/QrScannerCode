@@ -35,6 +35,7 @@ export default function MasterDashboardPage() {
   const [links, setLinks] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [origin, setOrigin] = useState(""); // resolved client-side only
 
   // Profile forms fields
   const [editName, setEditName] = useState("");
@@ -50,6 +51,7 @@ export default function MasterDashboardPage() {
   const [addingLink, setAddingLink] = useState(false);
 
   const [downloading, setDownloading] = useState(null);
+  const [previewOpen, setPreviewOpen] = useState(false); // collapsed by default on mobile
   const qrRef = useRef(null);
 
   const supabase = createClient();
@@ -86,10 +88,17 @@ export default function MasterDashboardPage() {
     loadData();
   }, []);
 
+  // Resolve window.location.origin only on the client, after mount.
+  // Reading window during render crashes SSR since this is still
+  // server-rendered on first pass despite "use client".
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
   const handleDownload = async (format) => {
     if (!qrRef.current) return;
     setDownloading(format);
-    
+
     // Simulate loading "preparing asset" animation for 1 second
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
@@ -164,7 +173,7 @@ export default function MasterDashboardPage() {
               pdf.setFont("Helvetica", "normal");
               pdf.setFontSize(9);
               pdf.setTextColor(128, 123, 115);
-              pdf.text(`Target URL: ${window.location.origin}/p/${profile?.id}`, 105, 210, { align: "center" });
+              pdf.text(`Target URL: ${origin}/p/${profile?.id}`, 105, 210, { align: "center" });
 
               pdf.save(`qrly-master-${profile?.name || "code"}.pdf`);
             });
@@ -243,11 +252,11 @@ export default function MasterDashboardPage() {
     );
   }
 
-  const publicProfileUrl = profile ? `${window.location.origin}/p/${profile.id}` : "";
+  const publicProfileUrl = profile && origin ? `${origin}/p/${profile.id}` : "";
 
   return (
     <div className="p-4 md:p-8 lg:p-12 max-w-6xl mx-auto space-y-10 animate-fade-in">
-      
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2A2825] pb-6">
         <div className="space-y-1">
@@ -255,24 +264,25 @@ export default function MasterDashboardPage() {
           <p className="text-xs text-[#807B73]">Manage your unified link-in-bio card and download your Master QR.</p>
         </div>
         <a
-          href={publicProfileUrl}
+          href={publicProfileUrl || "#"}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center bg-[#E6DFD3] text-[#0E0D0C] text-[10px] uppercase tracking-widest font-semibold px-5 py-2.5 rounded-sm hover:bg-[#F7F6F5] transition-all"
+          aria-disabled={!publicProfileUrl}
+          className={`inline-flex items-center justify-center bg-[#E6DFD3] text-[#0E0D0C] text-[10px] uppercase tracking-widest font-semibold px-5 py-2.5 rounded-sm hover:bg-[#F7F6F5] transition-all ${!publicProfileUrl ? "pointer-events-none opacity-50" : ""}`}
         >
           View Public Page ↗
         </a>
       </div>
 
       <div className="grid lg:grid-cols-12 gap-8">
-        
+
         {/* Left Side: Builder and Customizers (Col 7) */}
         <div className="lg:col-span-7 space-y-6 md:space-y-8">
-          
+
           {/* Profile details */}
           <div className="p-4 sm:p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4 md:space-y-6">
             <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold border-b border-[#2A2825] pb-2">Profile Card Schema</p>
-            
+
             <form onSubmit={handleUpdateProfile} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -282,7 +292,7 @@ export default function MasterDashboardPage() {
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
                     required
-                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-3 text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A] transition-all"
+                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-3 text-sm sm:text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A] transition-all"
                   />
                 </div>
                 <div className="space-y-2">
@@ -292,7 +302,7 @@ export default function MasterDashboardPage() {
                     value={editEmail}
                     onChange={(e) => setEditEmail(e.target.value)}
                     required
-                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-3 text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A] transition-all"
+                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-3 text-sm sm:text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A] transition-all"
                   />
                 </div>
               </div>
@@ -303,7 +313,7 @@ export default function MasterDashboardPage() {
                   value={editBio}
                   onChange={(e) => setEditBio(e.target.value)}
                   rows={2}
-                  className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-3 text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A] transition-all"
+                  className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-3 text-sm sm:text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A] transition-all"
                 />
               </div>
 
@@ -336,20 +346,92 @@ export default function MasterDashboardPage() {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="bg-[#E6DFD3] text-[#0E0D0C] text-[10px] uppercase tracking-widest font-semibold px-5 py-3 rounded-sm hover:bg-[#F7F6F5] transition-all disabled:opacity-40"
+                className="w-full sm:w-auto bg-[#E6DFD3] text-[#0E0D0C] text-[10px] uppercase tracking-widest font-semibold px-5 py-3 rounded-sm hover:bg-[#F7F6F5] transition-all disabled:opacity-40"
               >
                 {savingProfile ? "Saving Schema..." : "Save Card Schema ✓"}
               </button>
             </form>
           </div>
 
+          {/* Live Card Preview — now visible on mobile too, collapsible to save space */}
+          <div className="p-4 sm:p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4">
+            <button
+              type="button"
+              onClick={() => setPreviewOpen((v) => !v)}
+              className="sm:hidden w-full flex items-center justify-between text-[10px] uppercase tracking-widest text-[#807B73] font-semibold"
+            >
+              <span>Live Card Preview</span>
+              <span className="text-[#C2B49A]">{previewOpen ? "Hide −" : "Show +"}</span>
+            </button>
+            <p className="hidden sm:block text-[10px] uppercase tracking-widest text-[#807B73] font-semibold w-full border-b border-[#2A2825] pb-2">Live Card Preview</p>
+
+            <div className={`${previewOpen ? "block" : "hidden"} sm:block`}>
+              {/* Phone View Container */}
+              <div className={`mx-auto max-w-[280px] border rounded-xl p-5 bg-[#0E0D0C] text-[#F7F6F5] space-y-4 shadow-2xl relative overflow-hidden transition-all duration-300 ${
+                editTheme === 'obsidian' ? 'bg-[#050505] text-white border-zinc-800' :
+                editTheme === 'classic' ? 'bg-[#F9F9FB] text-neutral-800 border-neutral-200' :
+                editTheme === 'warm-gold' ? 'bg-[#0F0D0C] text-[#EBE5D9] border-[#C2B49A]/20' : 'bg-[#0E0D0C] text-[#F7F6F5] border-[#2A2825]'
+              }`}>
+                {/* Pulsing avatar border decoration */}
+                <div className="flex flex-col items-center text-center space-y-3 pt-3">
+                  <div className="relative">
+                    {editTheme !== "classic" && (
+                      <div className="absolute inset-[-3px] rounded-full bg-gradient-to-tr from-[#C2B49A] to-[#E6DFD3] opacity-20 blur-sm animate-pulse" />
+                    )}
+                    <div className="w-12 h-12 rounded-full bg-[#C2B49A] flex items-center justify-center text-xs font-bold text-[#0E0D0C] relative z-10">
+                      {editName ? editName.slice(0, 2).toUpperCase() : "JD"}
+                    </div>
+                  </div>
+
+                  <div className="space-y-0.5">
+                    <p className={`text-xs font-semibold font-serif-editorial italic ${editTheme === 'classic' ? 'text-neutral-900' : 'text-white'}`}>
+                      {editName || "Your Name"}
+                    </p>
+                    <p className="text-[7px] uppercase tracking-widest text-[#807B73] font-mono leading-none">
+                      {editEmail || "your@email.com"}
+                    </p>
+                  </div>
+                  <p className={`text-[9px] max-w-[200px] leading-relaxed ${editTheme === 'classic' ? 'text-neutral-600' : 'text-[#AAA59C]'}`}>
+                    {editBio || "Bespoke designer profile. Scan the master code to inspect custom links."}
+                  </p>
+                </div>
+
+                <div className="border-t w-full" style={{ borderColor: editTheme === 'classic' ? '#E5E7EB' : '#2A2825' }} />
+
+                {/* Render links in preview instantly */}
+                <div className="space-y-1.5 pb-2 max-h-[160px] overflow-y-auto pr-1">
+                  {links.length === 0 ? (
+                    <p className="text-[8px] uppercase tracking-widest text-[#555] text-center py-4">No custom links added yet</p>
+                  ) : (
+                    links.map((link) => (
+                      <div
+                        key={link.id}
+                        className={`flex items-center justify-between p-2 border rounded-sm text-[8px] uppercase tracking-widest font-semibold transition-all ${
+                          editTheme === 'obsidian' ? 'border-zinc-800 bg-zinc-900/40 text-white' :
+                          editTheme === 'classic' ? 'border-neutral-200 bg-white shadow-sm text-neutral-800' :
+                          editTheme === 'warm-gold' ? 'border-[#C2B49A]/10 bg-[#161413]/60 text-[#EBE5D9]' : 'border-[#2A2825] bg-[#151413]/40 text-white'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <span className="text-xs shrink-0">{LINK_ICONS.find(i => i.id === link.icon)?.icon || "🌐"}</span>
+                          <span className="truncate">{link.label}</span>
+                        </div>
+                        <span className="text-[6px] opacity-40 shrink-0">→</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Links Customizer Manager */}
           <div className="p-4 sm:p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4 md:space-y-6">
-            <div className="flex justify-between items-center border-b border-[#2A2825] pb-2">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 border-b border-[#2A2825] pb-2">
               <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Custom links deck ({links.length})</p>
               <span className="text-[8px] uppercase tracking-widest text-[#555] font-mono">Recommended: 2 to 10 links</span>
             </div>
-            
+
             {/* Range Guidelines Alert */}
             {links.length < 2 && (
               <div className="text-[10px] text-[#C2B49A]/80 bg-[#C2B49A]/5 border border-[#C2B49A]/15 rounded-sm p-3 font-sans">
@@ -361,7 +443,7 @@ export default function MasterDashboardPage() {
                 ⚠️ Having more than 10 links might make your profile look cluttered.
               </div>
             )}
-            
+
             {/* Links lists */}
             <div className="space-y-2">
               {links.length === 0 ? (
@@ -370,17 +452,17 @@ export default function MasterDashboardPage() {
                 </div>
               ) : (
                 links.map((link) => (
-                  <div key={link.id} className="flex items-center justify-between p-3.5 border border-[#2A2825] bg-[#151413]/30 rounded-sm">
-                    <div className="flex items-center gap-3">
-                      <span className="text-base">{getLinkIcon(link.icon, "w-4 h-4 text-[#C2B49A]")}</span>
-                      <div>
-                        <p className="text-xs font-semibold text-white uppercase tracking-wider">{link.label}</p>
-                        <p className="text-[9px] text-[#555] font-mono truncate max-w-[200px] md:max-w-xs">{link.url}</p>
+                  <div key={link.id} className="flex items-center justify-between gap-3 p-3.5 border border-[#2A2825] bg-[#151413]/30 rounded-sm">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="text-base shrink-0">{getLinkIcon(link.icon, "w-4 h-4 text-[#C2B49A]")}</span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-white uppercase tracking-wider truncate">{link.label}</p>
+                        <p className="text-[9px] text-[#555] font-mono truncate max-w-[160px] sm:max-w-[200px] md:max-w-xs">{link.url}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => handleDeleteLink(link.id)}
-                      className="text-[10px] uppercase tracking-widest text-red-400 hover:underline font-semibold"
+                      className="shrink-0 text-[10px] uppercase tracking-widest text-red-400 hover:underline font-semibold py-1"
                     >
                       Delete
                     </button>
@@ -392,7 +474,7 @@ export default function MasterDashboardPage() {
             {/* Add new link form */}
             <form onSubmit={handleAddLink} className="border-t border-[#2A2825] pt-6 space-y-4">
               <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Add Custom Link</p>
-              
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Link Label</label>
@@ -402,7 +484,7 @@ export default function MasterDashboardPage() {
                     onChange={(e) => setLinkLabel(e.target.value)}
                     placeholder="e.g. My Instagram"
                     required
-                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-2.5 text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A]"
+                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-2.5 text-sm sm:text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A]"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -410,7 +492,7 @@ export default function MasterDashboardPage() {
                   <select
                     value={linkIcon}
                     onChange={(e) => setLinkIcon(e.target.value)}
-                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#C2B49A]"
+                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-2.5 text-sm sm:text-xs text-white focus:outline-none focus:border-[#C2B49A]"
                   >
                     {LINK_ICONS.map((i) => (
                       <option key={i.id} value={i.id} className="bg-[#151413]">{i.icon} {i.label}</option>
@@ -427,7 +509,7 @@ export default function MasterDashboardPage() {
                   onChange={(e) => setLinkUrl(e.target.value)}
                   placeholder="e.g. instagram.com/myusername"
                   required
-                  className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-2.5 text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A]"
+                  className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-2.5 text-sm sm:text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A]"
                 />
               </div>
 
@@ -445,84 +527,22 @@ export default function MasterDashboardPage() {
 
         {/* Right Side: QR Code and Telemetry analytics (Col 5) */}
         <div className="lg:col-span-5 space-y-6 md:space-y-8">
-          
-          {/* Live Mobile Card Preview - Hidden on mobile viewports */}
-          <div className="hidden sm:block p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4">
-            <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold w-full border-b border-[#2A2825] pb-2">Live Card Preview</p>
-            
-            {/* Phone View Container */}
-            <div className={`mx-auto max-w-[280px] border rounded-xl p-5 bg-[#0E0D0C] text-[#F7F6F5] space-y-4 shadow-2xl relative overflow-hidden transition-all duration-300 ${
-              editTheme === 'obsidian' ? 'bg-[#050505] text-white border-zinc-800' :
-              editTheme === 'classic' ? 'bg-[#F9F9FB] text-neutral-800 border-neutral-200' :
-              editTheme === 'warm-gold' ? 'bg-[#0F0D0C] text-[#EBE5D9] border-[#C2B49A]/20' : 'bg-[#0E0D0C] text-[#F7F6F5] border-[#2A2825]'
-            }`}>
-              {/* Pulsing avatar border decoration */}
-              <div className="flex flex-col items-center text-center space-y-3 pt-3">
-                <div className="relative">
-                  {editTheme !== "classic" && (
-                    <div className="absolute inset-[-3px] rounded-full bg-gradient-to-tr from-[#C2B49A] to-[#E6DFD3] opacity-20 blur-sm animate-pulse" />
-                  )}
-                  <div className="w-12 h-12 rounded-full bg-[#C2B49A] flex items-center justify-center text-xs font-bold text-[#0E0D0C] relative z-10">
-                    {editName ? editName.slice(0, 2).toUpperCase() : "JD"}
-                  </div>
-                </div>
-
-                <div className="space-y-0.5">
-                  <p className={`text-xs font-semibold font-serif-editorial italic ${editTheme === 'classic' ? 'text-neutral-900' : 'text-white'}`}>
-                    {editName || "Your Name"}
-                  </p>
-                  <p className="text-[7px] uppercase tracking-widest text-[#807B73] font-mono leading-none">
-                    {editEmail || "your@email.com"}
-                  </p>
-                </div>
-                <p className={`text-[9px] max-w-[200px] leading-relaxed ${editTheme === 'classic' ? 'text-neutral-600' : 'text-[#AAA59C]'}`}>
-                  {editBio || "Bespoke designer profile. Scan the master code to inspect custom links."}
-                </p>
-              </div>
-
-              <div className="border-t w-full" style={{ borderColor: editTheme === 'classic' ? '#E5E7EB' : '#2A2825' }} />
-              
-              {/* Render links in preview instantly */}
-              <div className="space-y-1.5 pb-2 max-h-[160px] overflow-y-auto pr-1">
-                {links.length === 0 ? (
-                  <p className="text-[8px] uppercase tracking-widest text-[#555] text-center py-4">No custom links added yet</p>
-                ) : (
-                  links.map((link) => (
-                    <div 
-                      key={link.id} 
-                      className={`flex items-center justify-between p-2 border rounded-sm text-[8px] uppercase tracking-widest font-semibold transition-all ${
-                        editTheme === 'obsidian' ? 'border-zinc-800 bg-zinc-900/40 text-white' :
-                        editTheme === 'classic' ? 'border-neutral-200 bg-white shadow-sm text-neutral-800' :
-                        editTheme === 'warm-gold' ? 'border-[#C2B49A]/10 bg-[#161413]/60 text-[#EBE5D9]' : 'border-[#2A2825] bg-[#151413]/40 text-white'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 truncate">
-                        <span className="text-xs shrink-0">{LINK_ICONS.find(i => i.id === link.icon)?.icon || "🌐"}</span>
-                        <span className="truncate">{link.label}</span>
-                      </div>
-                      <span className="text-[6px] opacity-40 shrink-0">→</span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
 
           {/* Master QR Card */}
-          <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm flex flex-col items-center gap-6 text-center">
+          <div className="p-4 sm:p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm flex flex-col items-center gap-6 text-center">
             <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold w-full">Master QR Asset</p>
-            
+
             <div ref={qrRef} className="relative p-5 bg-[#E6DFD3] rounded-sm shadow-md overflow-hidden">
               {downloading && (
-                <div className="absolute inset-0 bg-[#E6DFD3]/80 z-10 flex items-center justify-center">
+                <div className="absolute inset-0 bg-[#E6DFD3]/80 z-10 flex items-center justify-center p-3">
                   <div className="animate-laser-sweep" style={{ background: "linear-gradient(90deg, transparent, #0E0D0C, transparent)" }} />
-                  <span className="text-[9px] uppercase tracking-widest text-[#0E0D0C] font-semibold font-mono animate-pulse">
+                  <span className="text-[9px] uppercase tracking-widest text-[#0E0D0C] font-semibold font-mono animate-pulse text-center">
                     PREPARING {downloading}...
                   </span>
                 </div>
               )}
               <QRCodeSVG
-                value={publicProfileUrl}
+                value={publicProfileUrl || " "}
                 size={180}
                 bgColor="#E6DFD3"
                 fgColor="#0E0D0C"
@@ -532,7 +552,7 @@ export default function MasterDashboardPage() {
 
             <div className="space-y-1.5 w-full">
               <p className="text-xs uppercase tracking-wider font-semibold text-white truncate">My Master QR Code</p>
-              <p className="text-[10px] text-[#807B73] truncate font-mono">Target: {publicProfileUrl}</p>
+              <p className="text-[10px] text-[#807B73] truncate font-mono">Target: {publicProfileUrl || "resolving..."}</p>
             </div>
 
             <div className="grid grid-cols-3 gap-2 w-full pt-2 border-t border-[#2A2825]">
@@ -540,8 +560,8 @@ export default function MasterDashboardPage() {
                 <button
                   key={f}
                   onClick={() => handleDownload(f)}
-                  disabled={downloading !== null}
-                  className="text-[9px] uppercase tracking-widest py-2 rounded-sm border border-[#2A2825] text-[#555] hover:border-[#C2B49A] hover:text-white transition-all font-semibold disabled:opacity-40"
+                  disabled={downloading !== null || !publicProfileUrl}
+                  className="text-[9px] uppercase tracking-widest py-2.5 rounded-sm border border-[#2A2825] text-[#555] hover:border-[#C2B49A] hover:text-white transition-all font-semibold disabled:opacity-40"
                 >
                   {downloading === f ? "Exporting" : f}
                 </button>
@@ -551,11 +571,11 @@ export default function MasterDashboardPage() {
 
           {/* Quick stats totals */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-5 border border-[#2A2825] bg-[#151413]/50 rounded-sm">
+            <div className="p-4 sm:p-5 border border-[#2A2825] bg-[#151413]/50 rounded-sm">
               <p className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Total card views</p>
               <p className="text-2xl font-serif-editorial italic text-white mt-2 leading-none">{stats?.totalScans || 0}</p>
             </div>
-            <div className="p-5 border border-[#2A2825] bg-[#151413]/50 rounded-sm">
+            <div className="p-4 sm:p-5 border border-[#2A2825] bg-[#151413]/50 rounded-sm">
               <p className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Views logged today</p>
               <p className="text-2xl font-serif-editorial italic text-white mt-2 leading-none">{stats?.todayScans || 0}</p>
             </div>
@@ -563,7 +583,7 @@ export default function MasterDashboardPage() {
 
           {/* Sparkline timeline chart */}
           {stats?.timeline && (
-            <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4">
+            <div className="p-4 sm:p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4">
               <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Scans tracking timeline</p>
               <ResponsiveContainer width="100%" height={120}>
                 <AreaChart data={stats.timeline} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
@@ -583,15 +603,15 @@ export default function MasterDashboardPage() {
 
           {/* Device breakdowns */}
           {stats?.devices && stats.devices.length > 0 && (
-            <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4">
+            <div className="p-4 sm:p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4">
               <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Scans device breakdown</p>
-              <div className="flex items-center justify-around gap-6">
+              <div className="flex items-center justify-around gap-6 flex-wrap">
                 <PieChart width={80} height={80}>
                   <Pie data={stats.devices} cx={35} cy={35} innerRadius={22} outerRadius={35} paddingAngle={3} dataKey="value">
                     {stats.devices.map((entry, i) => <Cell key={i} fill={entry.color} />)}
                   </Pie>
                 </PieChart>
-                <div className="space-y-2 flex-1 max-w-[140px]">
+                <div className="space-y-2 flex-1 min-w-[120px] max-w-[140px]">
                   {stats.devices.map((d) => (
                     <div key={d.name} className="flex items-center justify-between text-[9px] uppercase tracking-widest">
                       <span className="text-[#807B73] font-medium">{d.name}</span>
