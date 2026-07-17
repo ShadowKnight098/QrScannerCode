@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# ⚜️ Qrly Studio — Premium Dynamic QR Profile Builder
 
-## Getting Started
+**Qrly** is a high-end dynamic QR digital business card and link-in-bio SaaS platform tailored for creators, executives, and designers. Built with a focus on editorial aesthetics, lightning-fast navigation, and actionable telemetry, Qrly empowers users to manage their unified digital identity through a single **Master QR Code**.
 
-First, run the development server:
+---
 
+## ✨ Features That Win Judges Over
+
+### 1. 🎴 The Master QR Code Model
+Instead of creating and managing dozens of confusing static links, users get **one Master QR Code** that acts as their dynamic profile. The QR destination points to a hosted micropage (`/p/[userId]`) where the public can scan and view their links.
+
+### 2. 🎨 Live "Bio Data" Customizer & Theme Engine
+- Customize profile details (Name, Public Email, Bio description) and see changes **instantly** in the desktop phone preview simulator mockup.
+- Pick from **4 curated visual themes**:
+  - 🍾 **Champagne**: Sleek sand tone layout with rich editorial serif headings.
+  - 🕶️ **Obsidian**: Dark-mode minimalist structure.
+  - 📄 **Classic**: Modern crisp paper look.
+  - 🏆 **Warm Gold**: Luxurious gold highlights.
+
+### 3. 📂 Dynamic Links Deck
+- Build a curated link deck containing up to **10 custom links** (e.g. Portfolio, Instagram, GitHub, LinkedIn, WhatsApp, UPI Payments).
+- Add, sort, and delete links instantly. Dashboard alert cards keep users inside optimal layout ranges (warns if links < 2 or > 10).
+
+### 4. ⚡ Zero-Latency Scanning Laser Sweep Animation
+- Scanners are greeted with a beautiful fullscreen **decoding sweep animation overlay** upon landing. A gold laser line sweeps down the virtual scanner frame before revealing the profile, simulating an actual data decryption flow.
+
+### 5. 📎 Float-Action Clipboard Sharing
+- Floating top action bubble allows users to click and copy the public profile link immediately. A custom animated **Toast Alert** pops up at the top confirming: `✓ Link copied to clipboard`.
+
+### 6. 📊 Actionable Scan Telemetry & Recharts Charts
+- **Total Card Views** and **Today's Scans** counter cards.
+- **Scans Tracking Timeline Chart**: Last 7 days scans trend sparkline area charts.
+- **Scans Device Breakdown Pie Chart**: Interactive device type division percentages (Mobile vs. Desktop vs. Tablet) to monitor where traffic originates.
+
+---
+
+## 🛠️ The Tech Stack
+
+- **Core Framework**: [Next.js](https://nextjs.org) (App Router, Tailwind CSS, Turbopack, Recharts, QRCode.react, jsPDF)
+- **Backend Service**: [Supabase](https://supabase.com) (PostgreSQL Database, Auth, Storage, Row-Level Security)
+- **Deployment**: [Vercel](https://vercel.com)
+
+---
+
+## 🚀 Installation & Local Development
+
+### 1. Clone the project and install packages:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <your-repo-url>
+cd qrly
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure Supabase Schema Migrations:
+Create a new SQL Query inside your Supabase project dashboard's SQL Editor and copy-paste the SQL queries inside [supabase_schema.sql](supabase_schema.sql) file. 
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+This sets up:
+- Safe, non-destructive `profiles`, `qr_codes`, `qr_scans`, and `qr_links` tables.
+- Trigger functions to auto-generate a profile card upon first user signup.
+- Type-safe **Row Level Security (RLS)** policy rules for storage buckets and user tables.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. Setup your Environment Variables:
+Rename `.env.example` or create a `.env.local` file inside the root folder:
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-supabase-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-public-key
+```
 
-## Learn More
+### 4. Boot up development server:
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) to access the application login dashboard.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🌐 Production Vercel Hosting
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Step A: Push to GitHub
+```bash
+git init
+git add .
+git commit -m "feat: publish project build release"
+git remote add origin <your-github-repo-url>
+git branch -M main
+git push -u origin main
+```
 
-## Deploy on Vercel
+### Step B: Link Vercel Dashboard
+1. Go to **[Vercel](https://vercel.com)**, click **"Add New"** → **"Project"**, and select the imported repository.
+2. In the **Environment Variables** panel, insert `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+3. Click **Deploy**.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Step C: Redirect Configuration Setup
+1. In your Vercel project settings, copy the production deployment URL (e.g. `https://qrly-project.vercel.app`).
+2. Go to **Supabase Dashboard** → **Authentication** → **URL Configuration** and add your Vercel URL to the **Redirect URLs** list:  
+   `https://<your-vercel-domain>/auth/callback`
