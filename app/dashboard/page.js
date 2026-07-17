@@ -6,6 +6,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip, XAxis, PieChart, Pie, Cell } from "recharts";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { getLinkIcon } from "@/lib/icons";
 
 // Preset icon symbols
 const LINK_ICONS = [
@@ -245,7 +246,7 @@ export default function MasterDashboardPage() {
   const publicProfileUrl = profile ? `${window.location.origin}/p/${profile.id}` : "";
 
   return (
-    <div className="p-8 lg:p-12 max-w-6xl mx-auto space-y-10 animate-fade-in">
+    <div className="p-4 md:p-8 lg:p-12 max-w-6xl mx-auto space-y-10 animate-fade-in">
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2A2825] pb-6">
@@ -308,7 +309,7 @@ export default function MasterDashboardPage() {
 
               <div className="space-y-2">
                 <label className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Visual Theme</label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { id: "champagne", fg: "#0E0D0C", bg: "#E6DFD3", label: "Champagne" },
                     { id: "obsidian", fg: "#E6DFD3", bg: "#0E0D0C", label: "Obsidian" },
@@ -346,7 +347,7 @@ export default function MasterDashboardPage() {
           <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-6">
             <div className="flex justify-between items-center border-b border-[#2A2825] pb-2">
               <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Custom links deck ({links.length})</p>
-              <span className="text-[8px] uppercase tracking-widest text-[#555] font-mono">Recommended: 2 to 5 links</span>
+              <span className="text-[8px] uppercase tracking-widest text-[#555] font-mono">Recommended: 2 to 10 links</span>
             </div>
             
             {/* Range Guidelines Alert */}
@@ -355,9 +356,9 @@ export default function MasterDashboardPage() {
                 💡 Add at least 2 custom links to optimize your card layout.
               </div>
             )}
-            {links.length > 5 && (
+            {links.length > 10 && (
               <div className="text-[10px] text-[#C2B49A]/80 bg-[#C2B49A]/5 border border-[#C2B49A]/15 rounded-sm p-3 font-sans">
-                ⚠️ Having more than 5 links might make your profile look cluttered.
+                ⚠️ Having more than 10 links might make your profile look cluttered.
               </div>
             )}
             
@@ -371,7 +372,7 @@ export default function MasterDashboardPage() {
                 links.map((link) => (
                   <div key={link.id} className="flex items-center justify-between p-3.5 border border-[#2A2825] bg-[#151413]/30 rounded-sm">
                     <div className="flex items-center gap-3">
-                      <span className="text-base">{LINK_ICONS.find(i => i.id === link.icon)?.icon || "🌐"}</span>
+                      <span className="text-base">{getLinkIcon(link.icon, "w-4 h-4 text-[#C2B49A]")}</span>
                       <div>
                         <p className="text-xs font-semibold text-white uppercase tracking-wider">{link.label}</p>
                         <p className="text-[9px] text-[#555] font-mono truncate max-w-[200px] md:max-w-xs">{link.url}</p>
@@ -445,6 +446,68 @@ export default function MasterDashboardPage() {
         {/* Right Side: QR Code and Telemetry analytics (Col 5) */}
         <div className="lg:col-span-5 space-y-8">
           
+          {/* Live Mobile Card Preview */}
+          <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4">
+            <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold w-full border-b border-[#2A2825] pb-2">Live Card Preview</p>
+            
+            {/* Phone View Container */}
+            <div className={`mx-auto max-w-[280px] border rounded-xl p-5 bg-[#0E0D0C] text-[#F7F6F5] space-y-4 shadow-2xl relative overflow-hidden transition-all duration-300 ${
+              editTheme === 'obsidian' ? 'bg-[#050505] text-white border-zinc-800' :
+              editTheme === 'classic' ? 'bg-[#F9F9FB] text-neutral-800 border-neutral-200' :
+              editTheme === 'warm-gold' ? 'bg-[#0F0D0C] text-[#EBE5D9] border-[#C2B49A]/20' : 'bg-[#0E0D0C] text-[#F7F6F5] border-[#2A2825]'
+            }`}>
+              {/* Pulsing avatar border decoration */}
+              <div className="flex flex-col items-center text-center space-y-3 pt-3">
+                <div className="relative">
+                  {editTheme !== "classic" && (
+                    <div className="absolute inset-[-3px] rounded-full bg-gradient-to-tr from-[#C2B49A] to-[#E6DFD3] opacity-20 blur-sm animate-pulse" />
+                  )}
+                  <div className="w-12 h-12 rounded-full bg-[#C2B49A] flex items-center justify-center text-xs font-bold text-[#0E0D0C] relative z-10">
+                    {editName ? editName.slice(0, 2).toUpperCase() : "JD"}
+                  </div>
+                </div>
+
+                <div className="space-y-0.5">
+                  <p className={`text-xs font-semibold font-serif-editorial italic ${editTheme === 'classic' ? 'text-neutral-900' : 'text-white'}`}>
+                    {editName || "Your Name"}
+                  </p>
+                  <p className="text-[7px] uppercase tracking-widest text-[#807B73] font-mono leading-none">
+                    {editEmail || "your@email.com"}
+                  </p>
+                </div>
+                <p className={`text-[9px] max-w-[200px] leading-relaxed ${editTheme === 'classic' ? 'text-neutral-600' : 'text-[#AAA59C]'}`}>
+                  {editBio || "Bespoke designer profile. Scan the master code to inspect custom links."}
+                </p>
+              </div>
+
+              <div className="border-t w-full" style={{ borderColor: editTheme === 'classic' ? '#E5E7EB' : '#2A2825' }} />
+              
+              {/* Render links in preview instantly */}
+              <div className="space-y-1.5 pb-2 max-h-[160px] overflow-y-auto pr-1">
+                {links.length === 0 ? (
+                  <p className="text-[8px] uppercase tracking-widest text-[#555] text-center py-4">No custom links added yet</p>
+                ) : (
+                  links.map((link) => (
+                    <div 
+                      key={link.id} 
+                      className={`flex items-center justify-between p-2 border rounded-sm text-[8px] uppercase tracking-widest font-semibold transition-all ${
+                        editTheme === 'obsidian' ? 'border-zinc-800 bg-zinc-900/40 text-white' :
+                        editTheme === 'classic' ? 'border-neutral-200 bg-white shadow-sm text-neutral-800' :
+                        editTheme === 'warm-gold' ? 'border-[#C2B49A]/10 bg-[#161413]/60 text-[#EBE5D9]' : 'border-[#2A2825] bg-[#151413]/40 text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 truncate">
+                        <span className="text-xs text-[#C2B49A] shrink-0">{getLinkIcon(link.icon, "w-3 h-3")}</span>
+                        <span className="truncate">{link.label}</span>
+                      </div>
+                      <span className="text-[6px] opacity-40 shrink-0">→</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
           {/* Master QR Card */}
           <div className="p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm flex flex-col items-center gap-6 text-center">
             <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold w-full">Master QR Asset</p>
