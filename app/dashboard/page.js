@@ -274,7 +274,7 @@ export default function MasterDashboardPage() {
             <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold border-b border-[#2A2825] pb-2">Profile Card Schema</p>
             
             <form onSubmit={handleUpdateProfile} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Full name</label>
                   <input
@@ -393,7 +393,7 @@ export default function MasterDashboardPage() {
             <form onSubmit={handleAddLink} className="border-t border-[#2A2825] pt-6 space-y-4">
               <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Add Custom Link</p>
               
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Link Label</label>
                   <input
