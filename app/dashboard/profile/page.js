@@ -1,12 +1,394 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { getLinkIcon } from "@/lib/icons";
 
-export default function ProfileRedirect() {
-  const router = useRouter();
+// Preset icon symbols
+const LINK_ICONS = [
+  { id: "website", icon: "🌐", label: "Website" },
+  { id: "instagram", icon: "📸", label: "Instagram" },
+  { id: "linkedin", icon: "💼", label: "LinkedIn" },
+  { id: "github", icon: "💻", label: "GitHub" },
+  { id: "whatsapp", icon: "💬", label: "WhatsApp" },
+  { id: "upi", icon: "💳", label: "UPI Pay" },
+  { id: "phone", icon: "📞", label: "Phone" },
+  { id: "email", icon: "📧", label: "EmailCompose" },
+];
+
+function renderLinkIcon(iconName) {
+  switch (iconName?.toLowerCase()) {
+    case "instagram": return "📸";
+    case "twitter": return "🐦";
+    case "linkedin": return "💼";
+    case "github": return "💻";
+    case "whatsapp": return "💬";
+    case "upi": return "💳";
+    case "phone": return "📞";
+    case "email": return "📧";
+    default: return "🌐";
+  }
+}
+
+export default function SettingsPage() {
+  const [profile, setProfile] = useState(null);
+  const [links, setLinks] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Profile fields state
+  const [editName, setEditName] = useState("");
+  const [editBio, setEditBio] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [editTheme, setEditTheme] = useState("champagne");
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  // New Link fields state
+  const [linkLabel, setLinkLabel] = useState("");
+  const [linkUrl, setLinkUrl] = useState("");
+  const [linkIcon, setLinkIcon] = useState("website");
+  const [addingLink, setAddingLink] = useState(false);
+
+  async function loadData() {
+    try {
+      const res = await fetch("/api/profile");
+      if (res.ok) {
+        const data = await res.json();
+        setProfile(data.profile);
+        setLinks(data.links);
+        setEditName(data.profile.name || "");
+        setEditBio(data.profile.bio || "");
+        setEditEmail(data.profile.email || "");
+        setEditTheme(data.profile.theme || "champagne");
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
-    router.replace("/dashboard");
-  }, [router]);
-  return null;
+    loadData();
+  }, []);
+
+  const handleUpdateProfile = async (e) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: editName, bio: editBio, theme: editTheme, email: editEmail })
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setProfile(updated);
+        alert("Studio profile settings updated!");
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleAddLink = async (e) => {
+    e.preventDefault();
+    setAddingLink(true);
+    try {
+      const res = await fetch("/api/profile/links", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ label: linkLabel, url: linkUrl, icon: linkIcon })
+      });
+      if (res.ok) {
+        const newLink = await res.json();
+        setLinks([...links, newLink]);
+        setLinkLabel("");
+        setLinkUrl("");
+        setLinkIcon("website");
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setAddingLink(false);
+    }
+  };
+
+  const handleDeleteLink = async (linkId) => {
+    if (!confirm("Remove this custom link from your profile?")) return;
+    try {
+      const res = await fetch(`/api/profile/links?id=${linkId}`, { method: "DELETE" });
+      if (res.ok) {
+        setLinks(links.filter((l) => l.id !== linkId));
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-4 md:p-8 max-w-5xl mx-auto min-h-[400px] flex items-center justify-center">
+        <p className="font-serif-editorial text-xl italic text-[#807B73] animate-pulse">Loading customization desk...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-6 md:space-y-8 animate-fade-in">
+      
+      {/* Header */}
+      <div className="border-b border-[#2A2825] pb-4">
+        <h1 className="text-xl md:text-2xl font-serif-editorial italic text-white">Card Settings</h1>
+        <p className="text-[10px] text-[#807B73] uppercase tracking-widest mt-0.5">Customize your design themes and links.</p>
+      </div>
+
+      <div className="grid lg:grid-cols-12 gap-6 lg:gap-8">
+        
+        {/* Left Side: Customizers Forms */}
+        <div className="lg:col-span-7 space-y-6">
+          
+          {/* Profile fields card */}
+          <div className="p-4 sm:p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4 md:space-y-6">
+            <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold border-b border-[#2A2825] pb-2">Profile card details</p>
+            
+            <form onSubmit={handleUpdateProfile} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Full name</label>
+                  <input
+                    type="text"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    required
+                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-3 text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A] transition-all font-sans"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Public email</label>
+                  <input
+                    type="email"
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    required
+                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-3 text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A] transition-all font-sans"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Bio / Description</label>
+                <textarea
+                  value={editBio}
+                  onChange={(e) => setEditBio(e.target.value)}
+                  rows={2}
+                  className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-3 text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A] transition-all font-sans"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Design Theme</label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    { id: "champagne", fg: "#0E0D0C", bg: "#E6DFD3", label: "Champagne" },
+                    { id: "obsidian", fg: "#E6DFD3", bg: "#0E0D0C", label: "Obsidian" },
+                    { id: "classic", fg: "#151413", bg: "#FFFFFF", label: "Classic" },
+                    { id: "warm-gold", fg: "#C2B49A", bg: "#151413", label: "Warm Gold" },
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setEditTheme(t.id)}
+                      className={`flex flex-col items-center gap-1.5 p-2.5 rounded-sm border transition-all ${
+                        editTheme === t.id ? "border-[#C2B49A] bg-[#1C1B19]" : "border-[#2A2825] bg-[#151413]/30 hover:border-[#3D3934]"
+                      }`}
+                    >
+                      <div className="w-8 h-8 rounded-sm flex items-center justify-center" style={{ backgroundColor: t.bg }}>
+                        <div className="w-3.5 h-3.5 rounded-sm" style={{ backgroundColor: t.fg }} />
+                      </div>
+                      <span className="text-[8px] uppercase tracking-widest text-[#807B73]">{t.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingProfile}
+                className="bg-[#E6DFD3] text-[#0E0D0C] text-[10px] uppercase tracking-widest font-semibold px-5 py-3 rounded-sm hover:bg-[#F7F6F5] transition-all disabled:opacity-40"
+              >
+                {savingProfile ? "Saving Settings..." : "Save Settings ✓"}
+              </button>
+            </form>
+          </div>
+
+          {/* Custom links card */}
+          <div className="p-4 sm:p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4 md:space-y-6">
+            <div className="flex justify-between items-center border-b border-[#2A2825] pb-2">
+              <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Custom links deck ({links.length})</p>
+              <span className="text-[8px] uppercase tracking-widest text-[#555] font-mono">Recommended: 2 to 10 links</span>
+            </div>
+
+            {/* Range Alerts */}
+            {links.length < 2 && (
+              <div className="text-[10px] text-[#C2B49A]/80 bg-[#C2B49A]/5 border border-[#C2B49A]/15 rounded-sm p-3 font-sans">
+                💡 Add at least 2 custom links to optimize your card layout.
+              </div>
+            )}
+            {links.length > 10 && (
+              <div className="text-[10px] text-[#C2B49A]/80 bg-[#C2B49A]/5 border border-[#C2B49A]/15 rounded-sm p-3 font-sans">
+                ⚠️ Having more than 10 links might make your profile look cluttered.
+              </div>
+            )}
+
+            {/* Links list */}
+            <div className="space-y-2">
+              {links.length === 0 ? (
+                <div className="text-center py-6 border border-dashed border-[#2A2825] rounded-sm">
+                  <p className="text-[10px] uppercase tracking-widest text-[#555]">No custom links added yet.</p>
+                </div>
+              ) : (
+                links.map((link) => (
+                  <div key={link.id} className="flex items-center justify-between p-3.5 border border-[#2A2825] bg-[#151413]/30 rounded-sm">
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm shrink-0">{renderLinkIcon(link.icon)}</span>
+                      <div>
+                        <p className="text-xs font-semibold text-white uppercase tracking-wider">{link.label}</p>
+                        <p className="text-[9px] text-[#555] font-mono truncate max-w-[200px] md:max-w-xs">{link.url}</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleDeleteLink(link.id)}
+                      className="text-[10px] uppercase tracking-widest text-red-400 hover:underline font-semibold"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Add new link form */}
+            <form onSubmit={handleAddLink} className="border-t border-[#2A2825] pt-6 space-y-4">
+              <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">Add Custom Link</p>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Link Label</label>
+                  <input
+                    type="text"
+                    value={linkLabel}
+                    onChange={(e) => setLinkLabel(e.target.value)}
+                    placeholder="e.g. My Instagram"
+                    required
+                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-2.5 text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A] font-sans"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Target Icon</label>
+                  <select
+                    value={linkIcon}
+                    onChange={(e) => setLinkIcon(e.target.value)}
+                    className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-2.5 text-xs text-white focus:outline-none focus:border-[#C2B49A]"
+                  >
+                    {LINK_ICONS.map((i) => (
+                      <option key={i.id} value={i.id} className="bg-[#151413]">{i.icon} {i.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[9px] uppercase tracking-widest text-[#807B73] font-semibold">Destination URL</label>
+                <input
+                  type="text"
+                  value={linkUrl}
+                  onChange={(e) => setLinkUrl(e.target.value)}
+                  placeholder="e.g. instagram.com/myusername"
+                  required
+                  className="w-full bg-[#151413] border border-[#2A2825] rounded-sm px-4 py-2.5 text-xs text-white placeholder:text-[#3D3934] focus:outline-none focus:border-[#C2B49A] font-sans"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={addingLink}
+                className="w-full border border-[#2A2825] text-[#807B73] hover:text-white hover:border-[#3D3934] text-[10px] uppercase tracking-widest font-semibold py-2.5 rounded-sm transition-all"
+              >
+                {addingLink ? "Adding Link..." : "+ Append Link to Card"}
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+        {/* Right Side: Interactive Card Preview */}
+        <div className="lg:col-span-5 space-y-6">
+          
+          {/* Live Mobile Card Preview - Hidden on small viewports */}
+          <div className="hidden sm:block p-6 border border-[#2A2825] bg-[#151413]/50 rounded-sm space-y-4">
+            <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold w-full border-b border-[#2A2825] pb-2">Live Card Preview</p>
+            
+            <div className={`mx-auto max-w-[280px] border rounded-xl p-5 bg-[#0E0D0C] text-[#F7F6F5] space-y-4 shadow-2xl relative overflow-hidden transition-all duration-300 ${
+              editTheme === 'obsidian' ? 'bg-[#050505] text-white border-zinc-800' :
+              editTheme === 'classic' ? 'bg-[#F9F9FB] text-neutral-800 border-neutral-200' :
+              editTheme === 'warm-gold' ? 'bg-[#0F0D0C] text-[#EBE5D9] border-[#C2B49A]/20' : 'bg-[#0E0D0C] text-[#F7F6F5] border-[#2A2825]'
+            }`}>
+              <div className="flex flex-col items-center text-center space-y-3 pt-3">
+                <div className="relative">
+                  {editTheme !== "classic" && (
+                    <div className="absolute inset-[-3px] rounded-full bg-gradient-to-tr from-[#C2B49A] to-[#E6DFD3] opacity-20 blur-sm animate-pulse" />
+                  )}
+                  <div className="w-12 h-12 rounded-full bg-[#C2B49A] flex items-center justify-center text-xs font-bold text-[#0E0D0C] relative z-10">
+                    {editName ? editName.slice(0, 2).toUpperCase() : "JD"}
+                  </div>
+                </div>
+
+                <div className="space-y-0.5">
+                  <p className={`text-xs font-semibold font-serif-editorial italic ${editTheme === 'classic' ? 'text-neutral-900' : 'text-white'}`}>
+                    {editName || "Your Name"}
+                  </p>
+                  <p className="text-[7px] uppercase tracking-widest text-[#807B73] font-mono leading-none">
+                    {editEmail || "your@email.com"}
+                  </p>
+                </div>
+                <p className={`text-[9px] max-w-[200px] leading-relaxed ${editTheme === 'classic' ? 'text-neutral-600' : 'text-[#AAA59C]'}`}>
+                  {editBio || "Bespoke designer profile."}
+                </p>
+              </div>
+
+              <div className="border-t w-full" style={{ borderColor: editTheme === 'classic' ? '#E5E7EB' : '#2A2825' }} />
+              
+              <div className="space-y-1.5 pb-2 max-h-[160px] overflow-y-auto pr-1">
+                {links.length === 0 ? (
+                  <p className="text-[8px] uppercase tracking-widest text-[#555] text-center py-4">No custom links added yet</p>
+                ) : (
+                  links.map((link) => (
+                    <div 
+                      key={link.id} 
+                      className={`flex items-center justify-between p-2 border rounded-sm text-[8px] uppercase tracking-widest font-semibold transition-all ${
+                        editTheme === 'obsidian' ? 'border-zinc-800 bg-zinc-900/40 text-white' :
+                        editTheme === 'classic' ? 'border-neutral-200 bg-white shadow-sm text-neutral-800' :
+                        editTheme === 'warm-gold' ? 'border-[#C2B49A]/10 bg-[#161413]/60 text-[#EBE5D9]' : 'border-[#2A2825] bg-[#151413]/40 text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 truncate">
+                        <span className="text-xs shrink-0">{renderLinkIcon(link.icon)}</span>
+                        <span className="truncate">{link.label}</span>
+                      </div>
+                      <span className="text-[6px] opacity-40 shrink-0">→</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  );
 }
