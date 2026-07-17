@@ -5,19 +5,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-const NAV = [
-  { label: "Dashboard", href: "/dashboard" },
-  { label: "QR Manager", href: "/dashboard/qr" },
-  { label: "Settings", href: "/dashboard/profile" },
-];
-
-function cn(...c) { return c.filter(Boolean).join(" "); }
-
 export default function DashboardLayout({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [profile, setProfile] = useState({ name: "Designer", initials: "D" });
+  const [profile, setProfile] = useState({ name: "Designer", initials: "D", id: "" });
   const supabase = createClient();
 
   useEffect(() => {
@@ -26,11 +18,19 @@ export default function DashboardLayout({ children }) {
       if (user) {
         const fullName = user.user_metadata?.name || user.email?.split("@")[0] || "Designer";
         const initials = fullName.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
-        setProfile({ name: fullName, initials });
+        setProfile({ name: fullName, initials, id: user.id });
       }
     }
     getProfile();
   }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    router.push("/login");
+    router.refresh();
+  };
+
+  const publicProfileUrl = profile.id ? `/p/${profile.id}` : "#";
 
   return (
     <div className="min-h-screen bg-[#0E0D0C] text-[#F7F6F5] flex flex-col lg:flex-row relative">
@@ -42,7 +42,7 @@ export default function DashboardLayout({ children }) {
         <div className="space-y-12">
           {/* Logo */}
           <div>
-            <Link href="/" className="font-serif-editorial text-2xl italic tracking-tight text-white hover:text-[#E6DFD3] transition-colors">
+            <Link href="/dashboard" className="font-serif-editorial text-2xl italic tracking-tight text-white hover:text-[#E6DFD3] transition-colors">
               Qrly
             </Link>
           </div>
@@ -51,36 +51,36 @@ export default function DashboardLayout({ children }) {
           <nav className="space-y-6">
             <p className="text-[10px] uppercase tracking-widest text-[#807B73] font-semibold">studio desk</p>
             <div className="space-y-4">
-              {NAV.map((item) => {
-                const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
-                return (
-                  <button
-                    key={item.href}
-                    onClick={() => router.push(item.href)}
-                    className={cn(
-                      "block text-left text-xs uppercase tracking-widest w-full py-1.5 transition-all duration-300 font-medium",
-                      active
-                        ? "text-[#E6DFD3] border-l-2 border-[#C2B49A] pl-3"
-                        : "text-[#807B73] hover:text-[#F7F6F5] pl-0"
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
+              <Link
+                href="/dashboard"
+                className={`block text-left text-xs uppercase tracking-widest w-full py-1.5 transition-all duration-300 font-medium ${
+                  pathname === "/dashboard"
+                    ? "text-[#E6DFD3] border-l-2 border-[#C2B49A] pl-3"
+                    : "text-[#807B73] hover:text-[#F7F6F5] pl-0"
+                }`}
+              >
+                Dashboard
+              </Link>
+              <a
+                href={publicProfileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block text-left text-xs uppercase tracking-widest w-full py-1.5 transition-all duration-300 font-medium text-[#807B73] hover:text-[#F7F6F5]"
+              >
+                Public Page ↗
+              </a>
+              <button
+                onClick={handleLogout}
+                className="block text-left text-xs uppercase tracking-widest w-full py-1.5 transition-all duration-300 font-medium text-[#807B73] hover:text-red-400"
+              >
+                Logout
+              </button>
             </div>
           </nav>
         </div>
 
         {/* CTA & Profile */}
-        <div className="space-y-6">
-          <button
-            onClick={() => router.push("/dashboard/qr/new")}
-            className="w-full text-center text-xs uppercase tracking-widest bg-[#E6DFD3] text-[#0E0D0C] font-semibold py-3 rounded-sm hover:bg-[#F7F6F5] transition-all"
-          >
-            + New QR Code
-          </button>
-
+        <div className="space-y-4">
           <div className="flex items-center gap-3 pt-4 border-t border-[#2A2825]">
             <div className="w-8 h-8 rounded-sm bg-[#C2B49A] flex items-center justify-center text-xs font-bold text-[#0E0D0C]">
               {profile.initials}
@@ -95,7 +95,7 @@ export default function DashboardLayout({ children }) {
 
       {/* Mobile navigation header */}
       <header className="lg:hidden fixed top-0 left-0 right-0 z-50 h-16 flex items-center justify-between px-6 border-b border-[#2A2825] bg-[#0E0D0C]/90 backdrop-blur-md">
-        <Link href="/" className="font-serif-editorial text-2xl italic tracking-tight text-white">
+        <Link href="/dashboard" className="font-serif-editorial text-2xl italic tracking-tight text-white">
           Qrly
         </Link>
         <button
@@ -117,30 +117,33 @@ export default function DashboardLayout({ children }) {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm" onClick={() => setMobileOpen(false)}>
-          <div className="absolute top-16 left-0 right-0 bg-[#0E0D0C] border-b border-[#2A2825] p-6 space-y-6" onClick={(e) => e.stopPropagation()}>
+          <div className="absolute top-16 left-0 right-0 bg-[#0E0D0C] border-b border-[#2A2825] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <nav className="space-y-4">
-              {NAV.map((item) => {
-                const active = pathname === item.href;
-                return (
-                  <button
-                    key={item.href}
-                    onClick={() => { router.push(item.href); setMobileOpen(false); }}
-                    className={cn(
-                      "block text-left text-xs uppercase tracking-widest w-full py-2 transition-all font-medium",
-                      active ? "text-[#E6DFD3]" : "text-[#807B73]"
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
+              <Link
+                href="/dashboard"
+                onClick={() => setMobileOpen(false)}
+                className={`block text-left text-xs uppercase tracking-widest w-full py-2 transition-all font-medium ${
+                  pathname === "/dashboard" ? "text-[#E6DFD3]" : "text-[#807B73]"
+                }`}
+              >
+                Dashboard
+              </Link>
+              <a
+                href={publicProfileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="block text-left text-xs uppercase tracking-widest w-full py-2 transition-all font-medium text-[#807B73]"
+              >
+                Public Page ↗
+              </a>
+              <button
+                onClick={() => { handleLogout(); setMobileOpen(false); }}
+                className="block text-left text-xs uppercase tracking-widest w-full py-2 transition-all font-medium text-red-400"
+              >
+                Logout
+              </button>
             </nav>
-            <button
-              onClick={() => { router.push("/dashboard/qr/new"); setMobileOpen(false); }}
-              className="w-full text-center text-xs uppercase tracking-widest bg-[#E6DFD3] text-[#0E0D0C] font-semibold py-3.5 rounded-sm"
-            >
-              + New QR Code
-            </button>
           </div>
         </div>
       )}
